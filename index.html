@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Fincas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Las fincas de la familia y sus marcos, con fotos, voces y medidas.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123324">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fincas">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="icon" href="iconos/icono-192.png">
+<!-- Lo que enseña el iPhone mientras abre: una por tamaño de pantalla. Las hace fuentes/arranque.py -->
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="arranque/1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="arranque/1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="arranque/1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="arranque/1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="arranque/1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="arranque/1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="arranque/1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="arranque/1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="arranque/828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="arranque/1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="arranque/750x1334.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main>
+  <div id="mapa" tabindex="0" role="application" aria-label="Mapa de las fincas. Flechas para moverlo, más y menos para acercar.">
+    <canvas aria-hidden="true"></canvas>
+    <div class="marcas"></div>
+  </div>
+  <div id="mira" aria-hidden="true" hidden><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="21"/><path d="M40 4v24M40 52v24M4 40h24M52 40h24"/><circle class="punto" cx="40" cy="40" r="2.4"/></svg><span class="mira-nota"></span></div>
+  <div id="red" role="status" hidden>Sin cobertura: usando el mapa guardado</div>
+  <div id="flotantes">
+    <div id="escala" aria-hidden="true"><i></i><span></span></div>
+    <div class="botones">
+      <div class="zoom">
+        <button type="button" id="b-mas" aria-label="Acercar"></button>
+        <button type="button" id="b-menos" aria-label="Alejar"></button>
+      </div>
+      <button type="button" id="b-capas" class="redondo" aria-label="Elegir mapa" aria-expanded="false"></button>
+      <button type="button" id="b-ubicacion" class="redondo" aria-label="Dónde estoy"></button>
+    </div>
+  </div>
+  <div id="capas" hidden></div>
+  <div id="cortina" role="slider" tabindex="0" aria-label="Línea entre la foto de 1956 y la de hoy" aria-valuemin="0" aria-valuemax="100" hidden><span class="era">1956</span><span class="era">Hoy</span><i></i></div>
+  <section id="hoja" aria-label="Ficha">
+    <div class="hoja-cabeza">
+      <button type="button" class="hoja-asa" aria-label="Subir la ficha" aria-expanded="false"><i></i></button>
+      <div class="hoja-titulo"></div>
+    </div>
+    <div class="hoja-cuerpo"></div>
+  </section>
+  <div id="buscador" role="search"></div>
+  <section id="panel" aria-live="polite" hidden></section>
+  <section id="encima" hidden></section>
+  <section id="cubre" hidden></section>
+  <div id="avisos" role="status" aria-live="polite"></div>
+</main>
+<div id="portada" aria-hidden="true"><img src="iconos/icono-512.png" alt="" width="128" height="128"></div>
+<noscript><p style="padding:2rem;font:1.2rem system-ui">Esta app necesita JavaScript para funcionar.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
