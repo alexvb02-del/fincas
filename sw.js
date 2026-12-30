@@ -1,6 +1,6 @@
 // Hace que la app abra y enseñe el mapa sin cobertura.
 // La línea VERSION la reescribe `node preparar.mjs` cuando cambia algún archivo.
-const VERSION = '663cda65db';
+const VERSION = '236f6d87c7';
 const CASCO = 'casco-' + VERSION, VISTO = 'mapa-visto-v1', FINCAS = 'mapa-fincas-v1';
 const ARCHIVOS = ['./', 'index.html', 'estilos.css', 'manifest.webmanifest', 'lugares.txt', 'js/alturas.js', 'js/antes.js', 'js/app.js', 'js/buscador.js', 'js/buscar.js', 'js/capas.js', 'js/catastro.js', 'js/copia.js', 'js/datos.js', 'js/dibujo.js', 'js/estado.js', 'js/geo.js', 'js/gps.js', 'js/guia.js', 'js/hoja.js', 'js/iconos.js', 'js/juntar.js', 'js/mapa.js', 'js/medios.js', 'js/muelle.js', 'js/municipios.js', 'js/nombres.js', 'js/pasos.js', 'js/red.js', 'js/relieve.js', 'js/sinred.js', 'js/sitio.js', 'js/ui.js', 'js/vectores.js', 'js/visor.js', 'js/vistas.js', 'js/vuelta.js', 'js/zip.js', 'iconos/icono-180.png', 'iconos/icono-192.png', 'iconos/icono-512.png'];
 const MAPAS = /^https:\/\/(www\.ign\.es\/(wmts|wms\/pnoa-historico)|wmts-mapa-lidar\.idee\.es\/lidar|vt-btn\.idee\.es\/|servicios\.idee\.es\/wcs-inspire\/mdt|sigpac-hubcloud\.es\/mvt)/;

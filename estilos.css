@@ -26,6 +26,8 @@ h1, h2, h3, .sub { text-wrap: balance; }
 .datos { display: block; margin-left: -.86em; clip-path: inset(-3px -3px -3px .86em); }
 .dato { position: relative; display: inline-block; padding-left: .86em; }
 .dato > i { position: absolute; left: 0; width: .86em; font-style: normal; text-align: center; white-space: pre; }
+/* Lo que va siempre en su propia línea. */
+.renglon { display: block; }
 .visor-ayuda .datos { margin-left: 0; clip-path: none; }
 .visor-ayuda .dato:first-child { padding-left: 0; }
 ul, ol { list-style: none; }
@@ -395,6 +397,11 @@ textarea.titulo { min-height: 0; field-sizing: content; text-wrap: balance; }
 .tj-texto strong { font: 600 1.32rem/1.15 var(--titulo); letter-spacing: -.008em; overflow-wrap: anywhere; }
 .tj-dato, .tj-marcos { color: var(--tinta2); font-size: .93rem; line-height: 1.3; }
 .tj-lejos { align-self: start; padding-top: 3px; color: var(--tinta2); font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* La distancia va a la altura del nombre: las medidas tienen debajo todo el ancho. */
+.tj-texto { grid-column: 2 / -1; grid-row: 1; }
+.tj-lejos { grid-column: 3; grid-row: 1; }
+.tarjeta:has(.tj-lejos:not(:empty)) .tj-texto strong { margin-right: 5.4rem; }
+@media (max-width: 350px) { .tarjeta .tj-lejos { font-size: .8rem; } .tarjeta:has(.tj-lejos:not(:empty)) .tj-texto strong { margin-right: 4.4rem; } }
 .tj-lejos.aqui { padding: 3px 9px; border-radius: 99px; background: var(--toxo); color: var(--tinta); }
 .piedrecitas { display: flex; gap: 3px; margin: 3px 0; }
 .progreso { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
@@ -465,6 +472,7 @@ textarea:not(.titulo) { line-height: 1.4; field-sizing: content; }
 .cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cifras b { display: block; font: 600 1.85rem/1.1 var(--titulo); letter-spacing: -.015em; }
 .cifras span { color: var(--tinta2); font-size: .92rem; }
+.cifras div > span { display: block; }
 .linea-red { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; color: var(--tinta2); font-size: .94rem; }
 .linea-red > .icono { color: var(--monte); }
 .linea-red > span:not(.icono) { flex: 1; min-width: 55%; }
