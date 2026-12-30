@@ -14,6 +14,11 @@ export async function cargar() {
   await D.abrir();
   [E.fincas, E.marcos, E.adjuntos, E.cambios, E.ultimaCopia, E.sinRed] = await Promise.all([D.todos('fincas'), D.todos('marcos'), D.todos('adjuntos'), D.ajuste('cambios', 0), D.ajuste('ultimaCopia', 0), D.ajuste('sinRed', {})]);
   await vaciarPapeleraVieja();
+  // Lo guardado para usar sin cobertura entre el cambio de numeración del SIGPAC y esta versión trae las parcelas de otro sitio.
+  if (!(await D.ajuste('filasSigpac', 0))) {
+    E.sinRed = Object.fromEntries(Object.entries(E.sinRed).filter(([, t]) => t < Date.UTC(2026, 11, 29, 19)));
+    await D.ponerAjuste('sinRed', E.sinRed); await D.ponerAjuste('filasSigpac', 1);
+  }
 }
 
 async function vaciarPapeleraVieja() {

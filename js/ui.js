@@ -27,6 +27,13 @@ const es = (n, d) => n.toLocaleString('es-ES', { minimumFractionDigits: 0, maxim
 export const metros = d => (d >= 1000 ? es(d / 1000, 1) + '\u00a0km' : d >= 100 ? es(d, 0) + '\u00a0m' : d.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '\u00a0m');
 export const lejos = d => (d >= 1000 ? es(d / 1000, 1) + '\u00a0km' : es(d >= 20 ? Math.round(d / 5) * 5 : d, 0) + '\u00a0m');
 export const area = m2 => (m2 >= 10000 ? es(m2 / 10000, 2) + '\u00a0ha' : es(m2, 0) + '\u00a0m²');
+/** El ferrado cambia de una comarca a otra. Este es el de los seis concellos del Deza. */
+export const FERRADO = 536;
+/** La misma superficie de las tres maneras: metros cuadrados, hectáreas y ferrados. */
+export const areas = m2 => {
+  const ha = m2 / 10000, fe = m2 / FERRADO, t = es(fe, fe < 1 ? 2 : 1);
+  return [es(m2, 0) + '\u00a0m²', es(ha, ha >= 1 ? 2 : ha >= .01 ? 3 : 4) + '\u00a0ha', t + (t === '1' ? '\u00a0ferrado' : '\u00a0ferrados')];
+};
 /** Separa datos en una línea; si no caben, el punto se queda arriba y no empieza la de abajo. */
 export const PUNTO = '\u00a0· ';
 /** Datos en una línea separados por puntos. Si no caben, salta entero el que sobra. */

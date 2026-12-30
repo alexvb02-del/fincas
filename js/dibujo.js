@@ -4,8 +4,7 @@ import { app, fincaActual, mandos } from './app.js';
 import { metros } from './ui.js';
 import { gps } from './gps.js';
 import { fincas, marcosDe, contornoDe } from './estado.js';
-import { Z_VECINAS, urlVecinas, leerVecinas } from './catastro.js';
-import { insistir, buena } from './red.js';
+import { Z_VECINAS, traerVecinas, leerVecinas } from './catastro.js';
 
 const calma = matchMedia('(prefers-reduced-motion: reduce)');
 const frena = k => 1 - (1 - k) ** 3, entre = v => Math.max(0, Math.min(1, v));
@@ -29,7 +28,7 @@ function pedirVecinas(x, y) {
   const e = { estado: 'carga', lista: [], t: Date.now() };
   VECINAS.set(k, e);
   if (VECINAS.size > 18) VECINAS.delete(VECINAS.keys().next().value);
-  insistir(urlVecinas(x, y), { cada: 3500, tope: 20000, leer: buena('json') }).then(j => setTimeout(() => {
+  traerVecinas(x, y).then(j => setTimeout(() => {
     e.lista = leerVecinas(j).map(p => ({ ...p, caja: G.caja(p.contorno).map((q, i) => (i % 2 ? G.yDe(q) : G.xDe(q))) }));
     e.estado = 'lista'; e.t = Date.now(); app.mapa.pedir();
   })).catch(() => { e.estado = 'error'; e.t = Date.now(); app.mapa.pedir(); });

@@ -3,6 +3,7 @@
 import * as D from './datos.js';
 import { E, fincas, marcosDe, adjuntosDe, nombreFinca, nombreMarco, cargar } from './estado.js';
 import { Zip, abrirZip } from './zip.js';
+import { areas } from './ui.js';
 import { juntar } from './juntar.js';
 import { refBonita, nombreMunicipio } from './catastro.js';
 
@@ -27,7 +28,7 @@ export async function crearCopia(alAvanzar) {
     si(f.ref, `Referencia catastral: ${refBonita(f.ref)}`);
     si(f.municipio, `Municipio: ${nombreMunicipio(f.provincia, f.municipio) || f.municipio}`);
     si(f.poligono, `Polígono ${f.poligono}, parcela ${f.parcela}`);
-    si(f.superficie, `Superficie: ${f.superficie} m²`);
+    si(f.superficie, `Superficie: ${areas(f.superficie).join(' · ')}`);
     si(f.llegar, `\nCómo llegar\n${f.llegar}`); si(f.linda, `\nCon quién linda\n${f.linda}`); si(f.notas, `\nNotas\n${f.notas}`);
     si(ms.length, '\nMARCOS');
     for (const m of ms) {

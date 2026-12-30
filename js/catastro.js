@@ -4,7 +4,7 @@
 
 import { MUNICIPIOS } from './municipios.js';
 import { unirRecintos, superficie, deMercator, xDe, yDe } from './geo.js';
-import { insistir } from './red.js';
+import { insistir, buena } from './red.js';
 
 const SIGPAC = 'https://sigpac-hubcloud.es/';
 const CONSULTA = SIGPAC + 'servicioconsultassigpac/query/';
@@ -146,8 +146,36 @@ export async function buscarPorPunto([lng, lat], { señal } = {}) {
 
 // ---------- Parcelas vecinas ----------
 export const Z_VECINAS = 15;
-/** Este servicio cuenta las filas empezando en 1: la que cubre la tesela `y` del mapa es su `y + 1`. */
-export const urlVecinas = (x, y) => `${SIGPAC}mvt/recinto@3857@geojson/${Z_VECINAS}/${x}/${y + 1}.geojson`;
+const archivo = (x, fila) => `${SIGPAC}mvt/recinto@3857@geojson/${Z_VECINAS}/${x}/${fila}.geojson`;
+/**
+ * Hasta el 29-12-2026 este servicio contaba las filas empezando en 1, y ese día pasó a contarlas como todos.
+ * El añadido del final distingue lo que se baja desde entonces de lo que ya estaba guardado en el móvil.
+ */
+export const urlVecinas = (x, y) => archivo(x, y) + '?filas=0', urlVecinasAntes = (x, y) => archivo(x, y + 1);
+/** Qué parte de las parcelas de un archivo toca de verdad la tesela pedida: todas, si es el suyo. */
+export function deEsaTesela(geojson, x, y) {
+  const n = 2 ** Z_VECINAS, L = geojson?.features || []; let si = 0;
+  for (const f of L) {
+    let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+    const mira = q => { if (typeof q[0] !== 'number') return q.forEach(mira); const g = deMercator(q), X = xDe(g[0]) * n, Y = yDe(g[1]) * n; a = Math.min(a, X); c = Math.max(c, X); b = Math.min(b, Y); d = Math.max(d, Y); };
+    mira(f.geometry?.coordinates || []);
+    if (a < x + 1 && c > x && b < y + 1 && d > y) si++;
+  }
+  return L.length ? si / L.length : 0;
+}
+/** Las parcelas de una tesela, comprobando que son de ese sitio. Primero mira lo que ya hay en el móvil. */
+export async function traerVecinas(x, y) {
+  const L = [urlVecinas(x, y), urlVecinasAntes(x, y)];
+  if (globalThis.caches) { const [hoy, antes] = await Promise.all(L.map(u => caches.match(u, { ignoreVary: true }).catch(() => null))); if (!hoy && antes) L.reverse(); }
+  let fallo = null, vacio = null;
+  for (const u of L) try {
+    const j = await insistir(u, { cada: 3500, tope: 20000, leer: buena('json') });
+    if (deEsaTesela(j, x, y) > .8) return j;
+    if (!j.features?.length) vacio ||= j;
+  } catch (e) { fallo = e; }
+  if (vacio) return vacio;
+  throw fallo || new Error('Las parcelas que llegan son de otro sitio');
+}
 export const teselaDe = ([lng, lat], z) => [Math.floor(xDe(lng) * 2 ** z), Math.floor(yDe(lat) * 2 ** z)];
 
 /** Contornos de todas las parcelas de una tesela, con los recintos ya unidos. */

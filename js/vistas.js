@@ -2,7 +2,7 @@
 import { app, ir, atras, refrescar, refrescarSuave, recolocar, encuadrarTodo, encuadrarFinca, puntoDeLaMira, notaDeLaMira, guardarSinRed, guardarMapas, sinMapa, sinPermiso, descargas, dibujarPendientes } from './app.js';
 import * as G from './geo.js';
 import { sello } from './mapa.js';
-import { h, icono, dibujo, aviso, campo, metros, lejos, area, cuantos, leerNumero, decimal, reloj, haceCuanto, contar, petalos, datos, segmentos } from './ui.js';
+import { h, icono, dibujo, aviso, campo, metros, lejos, areas, FERRADO, cuantos, leerNumero, decimal, reloj, haceCuanto, contar, petalos, datos, segmentos } from './ui.js';
 import { piedra } from './iconos.js';
 import { gps, encender, enCuantoSepa, medirPosicion } from './gps.js';
 import { E, fincas, finca, marco, marcosDe, adjuntosDe, papelera, esquinasDe, esquinasLibres, esquinaCercana, contornoDe, numeroLibre, nombreFinca, nombreMarco, delMarco, desdeMarco, ponerEnEsquina, guardarFinca, guardarMarco, guardarAdjunto, borrar, recuperarBorrado, cintaEntre, ponerCinta, comprobarCinta, situarConCintas, apoyos, conMapa } from './estado.js';
@@ -69,16 +69,16 @@ function cuentaMarcos(f) {
 const piedrecitas = c => c.total > 0 && c.total <= 14 && h('span.piedrecitas', { 'aria-hidden': 'true' }, Array.from({ length: c.total }, (_, i) => h('i' + (i < c.si ? '.si' : ''))));
 
 function tarjeta(f, d, i, varios) {
-  const c = cuentaMarcos(f), j = junto(contornoDe(f)), donde = j ? `junto a ${j}${varios ? `, ${lugar(f)}` : ''}` : lugar(f);
+  const c = cuentaMarcos(f), j = junto(contornoDe(f)), donde = j ? `Junto a ${j}${varios ? `, ${lugar(f)}` : ''}` : lugar(f);
   return h('li', { style: `--i:${Math.min(i, 9)}` }, h('button.tarjeta', { type: 'button', onclick: () => ir('finca', { id: f.id }) }, selloDe(f),
-    h('span.tj-texto', h('strong', nombreFinca(f)), h('span.tj-dato', f.pendiente ? 'Se dibujará cuando haya cobertura' : datos(f.superficie && area(f.superficie), donde) || 'Sin plano'), h('span.tj-marcos', piedrecitas(c), c.texto)),
+    h('span.tj-texto', h('strong', nombreFinca(f)), h('span.tj-dato', f.pendiente ? 'Se dibujará cuando haya cobertura' : f.superficie ? [datos(areas(f.superficie)), donde && h('span.renglon', donde)] : donde || 'Sin plano'), h('span.tj-marcos', piedrecitas(c), c.texto)),
     h('span.tj-lejos' + (d === 0 ? '.aqui' : ''), d == null ? '' : d === 0 ? 'Estás aquí' : lejos(d))));
 }
 const distanciaA = f => { if (!gps.p) return null; const c = contornoDe(f), p = marcosDe(f)[0]?.p; return c ? G.distanciaAContorno(gps.p, c) : p ? G.distancia(gps.p, p) : null; };
 
 function lista() {
   const fs = fincas(), ms = fs.reduce((s, f) => s + marcosDe(f).length, 0), m2 = fs.reduce((s, f) => s + (f.superficie || 0), 0);
-  const cab = cabecera('Nuestras fincas', { volver: false, sub: fs.length > 0 && datos(cuantos(fs.length, 'finca', 'fincas'), cuantos(ms, 'marco', 'marcos'), m2 && area(m2)), derecha: h('button.redondo.claro' + (E.cambios > 0 && fs.length ? '.con-punto' : ''), { type: 'button', 'aria-label': 'Copia de seguridad', onclick: () => ir('copia') }, icono('copia')) });
+  const cab = cabecera('Nuestras fincas', { volver: false, sub: fs.length > 0 && [datos(cuantos(fs.length, 'finca', 'fincas'), cuantos(ms, 'marco', 'marcos')), m2 > 0 && h('span.renglon', datos(areas(m2)))], derecha: h('button.redondo.claro' + (E.cambios > 0 && fs.length ? '.con-punto' : ''), { type: 'button', 'aria-label': 'Copia de seguridad', onclick: () => ir('copia') }, icono('copia')) });
   if (!fs.length) return {
     cabeza: cab, sitio: 'justa',
     cuerpo: [tarjetaInstalar(), h('div.bienvenida', h('h2', 'Vamos a por la primera finca'), h('p', '¿Cómo la buscamos? Saldrá dibujada en el mapa.')), losetas(),
@@ -253,12 +253,13 @@ function propuesta({ para }) {
     if (ya) atras(); else ir('finca', { id: f.id }, { sustituir: true });
     petalos(...app.mapa.centroVisible); guardarSinRed(f);
   };
-  const sup = h('b'), esq = h('b'), cuantas = h('span'), refe = h('p.refe'), falla = h('div'), cerca = h('span');
+  const sup = h('b'), otras = h('span'), esq = h('b'), cuantas = h('span'), refe = h('p.refe'), falla = h('div'), cerca = h('span');
   const listo = ya ? boton('principal', '', guardar) : h('button.principal', { type: 'submit' }, h('span'));
   // Se rellena según llega: primero el número de parcela, después la superficie, las esquinas y la referencia.
   const rellenar = () => {
     const n = p.aMedias ? 0 : G.esquinas(p.contorno).length, j = junto(p.contorno);
-    if (p.superficie) contar(sup, p.superficie, v => area(Math.round(v))); else sup.textContent = '…';
+    if (p.superficie) contar(sup, p.superficie, v => areas(Math.round(v))[0]); else sup.textContent = '…';
+    otras.replaceChildren(p.superficie ? datos(areas(p.superficie).slice(1)) : 'de superficie');
     if (n) contar(esq, n, v => String(Math.round(v))); else esq.textContent = '…';
     cuantas.textContent = n === 1 ? 'esquina en el plano' : 'esquinas en el plano'; cerca.textContent = j ? `Junto a ${j}` : ''; cerca.hidden = !j;
     refe.textContent = p.ref ? refBonita(p.ref) : p.aMedias && !p.falla ? 'Trayendo la referencia…' : ''; refe.classList.toggle('espera', !!p.aMedias && !p.falla); refe.hidden = !refe.textContent;
@@ -270,7 +271,7 @@ function propuesta({ para }) {
     titulo: '¿Es esta?', sitio: 'justa',
     cabeza: cabecera('¿Es esta?', { sub: datos(lugar(p), catastral(p)) }),
     cuerpo: [
-      h('div.cifras', h('div', sup, h('span', 'de superficie')), h('div', esq, cuantas)),
+      h('div.cifras', h('div', sup, otras), h('div', esq, cuantas)),
       h('div.dato-doble', cerca, refe), falla,
       repe ? h('div', h('p', `Ya la tienes guardada como ${nombreFinca(repe)}.`), boton('principal', 'Abrirla', () => ir('finca', { id: repe.id }, { sustituir: true })))
         : ya ? listo : h('form', { onsubmit: guardar }, h('label.campo', h('span.etiqueta', '¿Cómo la llamáis en casa?'), nombre), listo),
@@ -292,7 +293,7 @@ function verFinca({ id: k, nueva: recien }) {
   const dir = centro && comoLlegar(centro);
   return {
     titulo: nombreFinca(f), sitio: 'media',
-    cabeza: cabecera(titulo, { sub: datos(f.superficie && area(f.superficie), lugar(f)) || 'Sin plano' }),
+    cabeza: cabecera(titulo, { sub: f.superficie ? [datos(areas(f.superficie)), lugar(f) && h('span.renglon', lugar(f))] : lugar(f) || 'Sin plano' }),
     cuerpo: [
       f.pendiente && h('div.recado', icono('aviso'), h('span', h('b', 'Falta dibujarla.'), ' Se hará sola cuando haya cobertura. Mientras, puedes ir poniendo los marcos.'), boton('suave', 'Probar ahora', () => dibujarPendientes())),
       f.fallo && h('div.recado', icono('aviso'), h('span', h('b', 'No aparece esa referencia.'), ' Puede estar mal copiada o haber cambiado.')),
@@ -310,6 +311,7 @@ function verFinca({ id: k, nueva: recien }) {
         campo({ etiqueta: 'Con quién linda', largo: true, valor: f.linda, placeholder: 'Al norte, con los de Casa do Ferreiro…', guardar: v => { f.linda = v; guardarFinca(f); } }),
         campo({ etiqueta: 'Notas', largo: true, valor: f.notas, guardar: v => { f.notas = v; guardarFinca(f); } })),
       f.ref && apartado('Referencia catastral', h('p.refe', refBonita(f.ref)), catastral(f) && h('p.ayuda', catastral(f) + (f.traida ? `. Plano del SIGPAC, traído ${haceCuanto(f.traida)}.` : '.')),
+        f.superficie > 0 && h('p.ayuda', `Un ferrado del Deza son ${FERRADO} m².`),
         h('div.dos', boton('secundario', 'Copiar', () => copiar(f.ref, 'Referencia copiada')), f.poligono && h('a.secundario', { href: fichaCatastro(f.ref), target: '_blank', rel: 'noopener' }, h('span', 'En el Catastro')))),
       contornoDe(f) && lineaSinRed(f),
       boton('suave.peligro', 'Borrar finca', async () => { await borrar('finca', f); atras(); aviso(`${nombreFinca(f)} está en la papelera`, { accion: 'Deshacer', alPulsar: async () => { await recuperarBorrado('finca', f); ir('finca', { id: f.id }); } }); }, 'papelera'),
